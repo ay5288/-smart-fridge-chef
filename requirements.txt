@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+line-bot-sdk
+google-genai
+edge-tts
+mutagen
+pydantic
+pillow

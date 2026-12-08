@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART FRIDGE CHEF｜AI 冰箱清庫存與三餐備餐管家</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: linear-gradient(135deg, #fffdf7 0%, #fef3dc 50%, #f5f9f2 100%);
+    color: #3d352e; margin: 0; padding: 24px 16px; min-height: 100vh;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .card {
+    background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px);
+    border-radius: 22px; padding: 24px 28px; margin-bottom: 22px;
+    border: 1.5px solid rgba(230, 161, 78, 0.35);
+    box-shadow: 0 14px 36px rgba(180, 130, 60, 0.12);
+  }
+  .title { font-size: 24px; font-weight: 800; color: #b8621b; margin-bottom: 6px; }
+  .sub { font-size: 14px; color: #7a6855; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 13.5px; font-weight: 700; color: #6e563f; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid #e6c69c;
+    background: #fffcf7; font-size: 15px; color: #3d352e; outline: none;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tag {
+    background: #fff3df; border: 1px solid #e6b873; color: #9c5214;
+    padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .tag:hover { background: #e68a3e; color: #fff; }
+  .btn {
+    width: 100%; padding: 13px; border-radius: 14px; border: none; font-size: 16px; font-weight: 700;
+    color: #fff; background: linear-gradient(135deg, #e88b3a, #c76418); cursor: pointer;
+    box-shadow: 0 8px 20px rgba(212, 114, 34, 0.3);
+  }
+  .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #f0dec4; padding-bottom: 10px; }
+  .v-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #e6b873; background: #fff7eb; color: #b8621b; font-weight: 600; cursor: pointer; }
+  .output { white-space: pre-wrap; line-height: 1.85; font-size: 15.5px; color: #3d352e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="title">🍳 SMART FRIDGE CHEF｜AI 冰箱清庫存與三餐備餐管家</div>
+    <div class="sub">輸入冰箱剩餘食材（或加入官方 LINE 直接拍冰箱內部照片），15 秒變出零失敗台灣家常料理！</div>
+
+    <div class="tags">
+      <span class="tag" onclick="addIng('雞胸肉')">+ 雞胸肉</span>
+      <span class="tag" onclick="addIng('高麗菜')">+ 高麗菜</span>
+      <span class="tag" onclick="addIng('雞蛋')">+ 雞蛋</span>
+      <span class="tag" onclick="addIng('板豆腐')">+ 板豆腐</span>
+      <span class="tag" onclick="addIng('杏鮑菇')">+ 杏鮑菇</span>
+      <span class="tag" onclick="addIng('豬五花肉片')">+ 豬五花肉片</span>
+      <span class="tag" onclick="addIng('洋蔥')">+ 洋蔥</span>
+      <span class="tag" onclick="addIng('隔夜白飯')">+ 隔夜白飯</span>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label>🧺 冰箱現有食材（可自由輸入或點擊上方標籤）：</label>
+      <input type="text" id="ingredients" value="半顆高麗菜、雞胸肉、2顆雞蛋、蒜頭" placeholder="例如：豆腐、金針菇、火鍋肉片...">
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>🍳 家中可用廚具：</label>
+        <select id="cookware">
+          <option value="平底鍋與瓦斯爐/電磁爐" selected>🍳 平底鍋 / 炒鍋</option>
+          <option value="大同電鍋（一鍋到底懶人蒸煮）">🍚 大同電鍋（免顧火）</option>
+          <option value="氣炸鍋（無油煙快手料理）">🌬️ 氣炸鍋</option>
+          <option value="租屋族單口快煮鍋">🍲 租屋族快煮鍋</option>
+        </select>
+      </div>
+      <div>
+        <label>🎯 今日飲食目標：</label>
+        <select id="goal">
+          <option value="15分鐘快速清庫存家常菜" selected>⚡ 15 分鐘快手清庫存</option>
+          <option value="211均衡減脂高蛋白便當菜">🥗 211 減脂高蛋白便當</option>
+          <option value="極致省錢月底救星料理">💰 月底省錢高 CP 值料理</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn" onclick="generateRecipe()">✨ 立即生成清庫存快手食譜</button>
+  </div>
+
+  <div class="card">
+    <div class="output-header">
+      <span style="font-weight:700; color:#b8621b; font-size:18px;">🎙️ AI 備餐管家食譜與語音導讀</span>
+      <div style="display:flex; gap:8px;">
+        <button class="v-btn" onclick="speakRecipe()">🔊 語音教做菜</button>
+        <button class="v-btn" onclick="stopSpeak()">⏹ 停止</button>
+      </div>
+    </div>
+    <div class="output" id="recipeOutput">點選上方食材並按下「立即生成清庫存快手食譜」，管家將為您設計零失敗料理步驟！</div>
+  </div>
+</div>
+
+<script>
+let currentText = "";
+function addIng(item) {
+  const inp = document.getElementById('ingredients');
+  if (!inp.value.includes(item)) inp.value = inp.value ? inp.value + "、" + item : item;
+}
+async function generateRecipe() {
+  const ingredients = document.getElementById('ingredients').value.trim();
+  const cookware = document.getElementById('cookware').value;
+  const goal = document.getElementById('goal').value;
+  if (!ingredients) { alert("請先輸入至少一種冰箱食材喔！"); return; }
+
+  document.getElementById('recipeOutput').innerText = "🍳 正在翻看您的冰箱庫存並調配黃金料理比例，請稍候...";
+  const res = await fetch('/api/cook', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ingredients, cookware, goal})
+  });
+  const data = await res.json();
+  currentText = data.recipe;
+  document.getElementById('recipeOutput').innerText = currentText;
+  speakRecipe();
+}
+function speakRecipe() {
+  if (!currentText || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = currentText.replace(/[#*【】🥗🧺👩‍🍳💡•]/g, '');
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = 'zh-TW'; utter.rate = 0.98;
+  window.speechSynthesis.speak(utter);
+}
+function stopSpeak() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+</script>
+</body>
+</html>
